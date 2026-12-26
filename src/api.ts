@@ -4,6 +4,17 @@
 // CP1
 //   - getItems(): Promise<Equipment[]>   GET /api/items
 //     ตรวจ res.ok ถ้าไม่ใช่ให้ throw new Error(`โหลดไม่สำเร็จ (${res.status})`)
+
+import type { Equipment } from "./types";
+
+const getItems = async (): Promise<Equipment[]> => {
+    const res = await fetch("/api/items");
+    if (!res.ok) throw new Error(`โหลดไม่สำเร็จ (${res.status})`);
+
+    const items: Equipment[] = await res.json();
+    return items;
+};
+
 //
 // CP3 (ถ้า res.ok เป็น false ให้ throw ข้อความจาก server คือ body.message)
 //   - addRequest(name)              POST   /api/items             ส่ง { name }
@@ -12,4 +23,16 @@
 //   - removeRequest(id)             DELETE /api/items/:id
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
 
-export {};
+async function addRequest(name: string) {
+    const res = await fetch("/api/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
+        const body = await res.json();
+        throw new Error(body.message);
+    }
+}
+
+export { getItems, addRequest };

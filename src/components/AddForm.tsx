@@ -6,15 +6,35 @@
 //   - สำเร็จ: ล้างช่อง แล้ว return queryClient.invalidateQueries(...)
 //     ไม่สำเร็จ: ไม่ล้าง ให้ผู้ใช้แก้ข้อความเดิมต่อได้
 //   - ปุ่ม disabled ระหว่างรอ และแสดง <p role="alert"> เมื่อผิดพลาด
+
+
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { addRequest } from "../api";
+import { useMutation, QueryClient } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
+
 
 export function AddForm() {
   const [name, setName] = useState("");
 
+
+  const add = useMutation({
+    mutationFn: (name: string) => addRequest(name),
+    onSuccess: () => {
+      setName("");
+      return queryClient.invalidateQueries({
+        queryKey: ["items"],
+      });
+    },
+  });
+
+
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     // CP3: เขียนต่อตรงนี้
+    add.mutate(name.trim());
   }
 
   return (
